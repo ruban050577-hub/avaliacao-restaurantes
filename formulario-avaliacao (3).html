@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Avalie sua experiência</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brand: #FF5533;
+    --brand-light: #FFF1EE;
+    --brand-dark: #C93D22;
+    --bg: #FAFAF8;
+    --surface: #FFFFFF;
+    --text: #1A1A1A;
+    --text-muted: #777770;
+    --border: #E8E8E4;
+    --success: #1A9E6E;
+    --success-bg: #E8F7F1;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 16px rgba(0,0,0,0.06);
+  }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .header {
+    background: var(--brand);
+    padding: 1.5rem 1.25rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0; right: 0;
+    height: 24px;
+    background: var(--bg);
+    border-radius: 20px 20px 0 0;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .restaurant-badge {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: white;
+    line-height: 1.2;
+  }
+  .header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.8);
+    margin-top: 6px;
+  }
+  .atendente-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.15);
+    color: white;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 20px;
+    margin-top: 10px;
+  }
+  .atendente-tag span { opacity: 0.8; }
+
+  .content {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+  }
+  .card-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 0.75rem;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    line-height: 1.3;
+  }
+
+  /* NPS */
+  .nps-grid {
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    gap: 4px;
+  }
+  .nps-btn {
+    aspect-ratio: 1;
+    border: 1.5px solid var(--border);
+    background: white;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+  }
+  .nps-btn:hover { border-color: var(--brand); color: var(--brand); }
+  .nps-btn.selected { background: var(--brand); border-color: var(--brand); color: white; }
+  .nps-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  /* Stars */
+  .pilares { display: flex; flex-direction: column; gap: 14px; }
+  .pilar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .pilar-name {
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pilar-icon { font-size: 18px; }
+  .stars {
+    display: flex;
+    gap: 4px;
+  }
+  .star {
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s;
+    font-size: 20px;
+    color: #D0D0CC;
+    background: none;
+    border: none;
+  }
+  .star:hover, .star.active { color: #FFB800; transform: scale(1.15); }
+
+  /* Extra questions */
+  .extras { display: flex; flex-direction: column; gap: 10px; }
+  .extra-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 14px;
+    font-weight: 500;
+    background: white;
+  }
+  .extra-option:hover { border-color: var(--brand); background: var(--brand-light); }
+  .extra-option.selected { border-color: var(--brand); background: var(--brand-light); color: var(--brand); }
+  .extra-option .opt-icon { font-size: 20px; }
+
+  /* Text area */
+  textarea {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    resize: none;
+    outline: none;
+    color: var(--text);
+    background: white;
+    transition: border-color 0.15s;
+    line-height: 1.5;
+  }
+  textarea:focus { border-color: var(--brand); }
+  textarea::placeholder { color: var(--text-muted); }
+
+  /* Atendente input */
+  .atendente-input {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    outline: none;
+    color: var(--text);
+    background: white;
+    transition: border-color 0.15s;
+  }
+  .atendente-input:focus { border-color: var(--brand); }
+
+  /* Submit */
+  .btn-submit {
+    width: 100%;
+    padding: 16px;
+    background: var(--brand);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Sora', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    margin-top: 0.5rem;
+  }
+  .btn-submit:hover { background: var(--brand-dark); }
+  .btn-submit:active { transform: scale(0.98); }
+  .btn-submit:disabled { background: #CCC; cursor: not-allowed; }
+
+  /* Progress */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--brand);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* Success screen */
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 3rem 1.25rem;
+  }
+  .success-icon {
+    width: 80px;
+    height: 80px;
+    background: var(--success-bg);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 36px;
+  }
+  .success-screen h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .success-screen p {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* Tipo tag */
+  .tipo-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .tipo-presencial { background: #EEF2FF; color: #4F46E5; }
+  .tipo-delivery { background: #FFF7ED; color: #C2410C; }
+
+  .footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 1rem 1.25rem 2rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <span class="restaurant-badge" id="restauranteBadge">Tacomex</span>
+    <span class="tipo-tag tipo-presencial" id="tipoTag">🍽️ Presencial</span>
+  </div>
+  <h1>Como foi sua<br/>experiência?</h1>
+  <p>Leva menos de 1 minuto. Sua opinião melhora nosso serviço.</p>
+  <div class="atendente-tag" id="atendenteTag" style="display:none">
+    <span>Atendente:</span>
+    <strong id="atendenteNome"></strong>
+  </div>
+</div>
+
+<!-- FORM -->
+<div id="formContainer">
+  <div class="content">
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width: 10%"></div>
+    </div>
+
+    <!-- NPS -->
+    <div class="card">
+      <div class="card-label">Pergunta principal</div>
+      <div class="card-title">De 0 a 10, qual a chance de você recomendar para um amigo?</div>
+      <div class="nps-grid" id="npsGrid">
+        <!-- gerado por JS -->
+      </div>
+      <div class="nps-labels">
+        <span>Não recomendo</span>
+        <span>Recomendo muito</span>
+      </div>
+    </div>
+
+    <!-- PILARES -->
+    <div class="card">
+      <div class="card-label">Avalie cada item</div>
+      <div class="pilares" id="pilaresContainer">
+        <!-- gerado por JS -->
+      </div>
+    </div>
+
+    <!-- PERGUNTA EXTRA (banco de perguntas) -->
+    <div class="card" id="extraCard">
+      <div class="card-label">Pergunta extra</div>
+      <div class="card-title" id="extraPergunta"></div>
+      <div class="extras" id="extraOpcoes">
+        <!-- gerado por JS -->
+      </div>
+    </div>
+
+    <!-- ATENDENTE (se não veio via URL) -->
+    <div class="card" id="atendenteCard">
+      <div class="card-label">Atendimento</div>
+      <div class="card-title">Qual o nome de quem te atendeu?</div>
+      <input type="text" class="atendente-input" id="atendenteInput" placeholder="Ex: Carlos, Maria... (opcional)"/>
+    </div>
+
+    <!-- COMENTÁRIO -->
+    <div class="card">
+      <div class="card-label">Comentário (opcional)</div>
+      <div class="card-title">Quer deixar mais alguma coisa?</div>
+      <textarea id="comentario" rows="3" placeholder="Elogios, sugestões, críticas... tudo ajuda!"></textarea>
+    </div>
+
+    <button class="btn-submit" id="btnSubmit" onclick="enviarAvaliacao()">Enviar avaliação ✓</button>
+  </div>
+</div>
+
+<!-- SUCCESS SCREEN -->
+<div class="success-screen" id="successScreen">
+  <div class="success-icon">✓</div>
+  <h2>Obrigado pelo feedback!</h2>
+  <p>Sua avaliação foi enviada com sucesso.<br/>Ela nos ajuda a melhorar a cada dia.</p>
+  <div style="margin-top: 2rem; padding: 1rem; background: white; border-radius: var(--radius); box-shadow: var(--shadow);">
+    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 0.5rem;">Seu NPS</p>
+    <p style="font-size: 36px; font-weight: 700;" id="npsResultado">—</p>
+  </div>
+</div>
+
+<div class="footer-note">Avaliação Rápida · Saes Food Lab</div>
+
+<script>
+// ——————————————————————————————————————————
+// CONFIG
+// ——————————————————————————————————————————
+
+const CONFIG = {
+  restaurante: 'Tacomex',
+  tipo: 'presencial', // 'presencial' | 'delivery'
+  perguntaExtra: {
+    texto: 'Como você ficou sabendo de nós?',
+    opcoes: [
+      { icon: '👥', texto: 'Indicação de amigo' },
+      { icon: '📱', texto: 'Redes sociais' },
+      { icon: '🗺️', texto: 'Google Maps' },
+      { icon: '🛵', texto: 'iFood / Delivery' },
+      { icon: '🚶', texto: 'Passei na frente' },
+    ]
+  },
+  webhookURL: '', // URL do Make.com quando integrar
+  supabaseUrl: 'https://aqcczkevyycvsvjvhrdx.supabase.co',
+  supabaseKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFxY2N6a2V2eXljdnN2anZocmR4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5Mjc1ODcsImV4cCI6MjA5NTUwMzU4N30.jPbqhnUP4hoLfk-4vxBROkYPY0uiw52wEpwJGFoKRd0'
+};
+
+// ——————————————————————————————————————————
+// PILARES por tipo
+// ——————————————————————————————————————————
+
+const PILARES_PRESENCIAL = [
+  { id: 'atendimento', icon: '😊', label: 'Atendimento' },
+  { id: 'comida', icon: '🍽️', label: 'Qualidade da comida' },
+  { id: 'espera', icon: '⏱️', label: 'Tempo de espera' },
+  { id: 'ambiente', icon: '✨', label: 'Ambiente' },
+];
+
+const PILARES_DELIVERY = [
+  { id: 'comida', icon: '🍽️', label: 'Qualidade da comida' },
+  { id: 'espera', icon: '⏱️', label: 'Tempo de entrega' },
+  { id: 'embalagem', icon: '📦', label: 'Embalagem / Apresentação' },
+  { id: 'temperatura', icon: '🌡️', label: 'Temperatura do pedido' },
+];
+
+// ——————————————————————————————————————————
+// STATE
+// ——————————————————————————————————————————
+
+let state = {
+  nps: null,
+  pilares: {},
+  extra: null,
+  atendente: '',
+  comentario: ''
+};
+
+// ——————————————————————————————————————————
+// INIT — lê parâmetros da URL
+// ——————————————————————————————————————————
+
+function init() {
+  const params = new URLSearchParams(window.location.search);
+  const restaurante = params.get('r') || CONFIG.restaurante;
+  const tipo = params.get('tipo') || CONFIG.tipo;
+  const atendente = params.get('a') || '';
+
+  document.getElementById('restauranteBadge').textContent = restaurante;
+
+  const tipoTag = document.getElementById('tipoTag');
+  if (tipo === 'delivery') {
+    tipoTag.textContent = '🛵 Delivery';
+    tipoTag.className = 'tipo-tag tipo-delivery';
+  } else {
+    tipoTag.textContent = '🍽️ Presencial';
+    tipoTag.className = 'tipo-tag tipo-presencial';
+  }
+
+  if (atendente) {
+    document.getElementById('atendenteTag').style.display = 'inline-flex';
+    document.getElementById('atendenteNome').textContent = atendente;
+    document.getElementById('atendenteCard').style.display = 'none';
+    state.atendente = atendente;
+  }
+
+  buildNPS();
+  buildPilares(tipo);
+  buildExtra();
+  setupProgressTracking();
+}
+
+// ——————————————————————————————————————————
+// BUILD NPS
+// ——————————————————————————————————————————
+
+function buildNPS() {
+  const grid = document.getElementById('npsGrid');
+  for (let i = 0; i <= 10; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'nps-btn';
+    btn.textContent = i;
+    btn.onclick = () => selectNPS(i);
+    grid.appendChild(btn);
+  }
+}
+
+function selectNPS(val) {
+  state.nps = val;
+  document.querySelectorAll('.nps-btn').forEach((btn, i) => {
+    btn.classList.toggle('selected', i === val);
+  });
+  updateProgress();
+}
+
+// ——————————————————————————————————————————
+// BUILD PILARES
+// ——————————————————————————————————————————
+
+function buildPilares(tipo) {
+  const pilares = tipo === 'delivery' ? PILARES_DELIVERY : PILARES_PRESENCIAL;
+  const container = document.getElementById('pilaresContainer');
+  container.innerHTML = '';
+
+  pilares.forEach(p => {
+    state.pilares[p.id] = 0;
+    const row = document.createElement('div');
+    row.className = 'pilar-row';
+    row.innerHTML = `
+      <div class="pilar-name">
+        <span class="pilar-icon">${p.icon}</span>
+        ${p.label}
+      </div>
+      <div class="stars" data-pilar="${p.id}">
+        ${[1,2,3,4,5].map(n => `<button class="star" data-val="${n}" onclick="selectStar('${p.id}', ${n})">★</button>`).join('')}
+      </div>`;
+    container.appendChild(row);
+  });
+}
+
+function selectStar(pilarId, val) {
+  state.pilares[pilarId] = val;
+  const starsEl = document.querySelector(`.stars[data-pilar="${pilarId}"]`);
+  starsEl.querySelectorAll('.star').forEach(s => {
+    s.classList.toggle('active', parseInt(s.dataset.val) <= val);
+  });
+  updateProgress();
+}
+
+// ——————————————————————————————————————————
+// BUILD EXTRA
+// ——————————————————————————————————————————
+
+function buildExtra() {
+  const { texto, opcoes } = CONFIG.perguntaExtra;
+  document.getElementById('extraPergunta').textContent = texto;
+  const container = document.getElementById('extraOpcoes');
+  opcoes.forEach(op => {
+    const el = document.createElement('button');
+    el.className = 'extra-option';
+    el.innerHTML = `<span class="opt-icon">${op.icon}</span> ${op.texto}`;
+    el.onclick = () => {
+      document.querySelectorAll('.extra-option').forEach(e => e.classList.remove('selected'));
+      el.classList.add('selected');
+      state.extra = op.texto;
+      updateProgress();
+    };
+    container.appendChild(el);
+  });
+}
+
+// ——————————————————————————————————————————
+// PROGRESS
+// ——————————————————————————————————————————
+
+function updateProgress() {
+  const total = 2 + Object.keys(state.pilares).length;
+  let filled = 0;
+  if (state.nps !== null) filled++;
+  if (state.extra) filled++;
+  Object.values(state.pilares).forEach(v => { if (v > 0) filled++; });
+  const pct = Math.round((filled / total) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function setupProgressTracking() {
+  document.getElementById('comentario').addEventListener('input', () => {
+    state.comentario = document.getElementById('comentario').value;
+  });
+  document.getElementById('atendenteInput') && document.getElementById('atendenteInput').addEventListener('input', () => {
+    state.atendente = document.getElementById('atendenteInput').value;
+  });
+}
+
+// ——————————————————————————————————————————
+// SUBMIT
+// ——————————————————————————————————————————
+
+async function enviarAvaliacao() {
+  if (state.nps === null) {
+    alert('Por favor, dê uma nota de 0 a 10 primeiro!');
+    return;
+  }
+
+  const payload = {
+    restaurante: document.getElementById('restauranteBadge').textContent,
+    timestamp: new Date().toISOString(),
+    nps: state.nps,
+    pilares: state.pilares,
+    extra: state.extra,
+    atendente: state.atendente || document.getElementById('atendenteInput')?.value || '',
+    comentario: document.getElementById('comentario').value,
+    alerta: state.nps <= 6
+  };
+
+  // Salva no Supabase
+  try {
+    const res = await fetch(CONFIG.supabaseUrl + '/rest/v1/avaliacoes', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': CONFIG.supabaseKey,
+        'Authorization': 'Bearer ' + CONFIG.supabaseKey,
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify({
+        restaurante: payload.restaurante,
+        tipo: document.getElementById('tipoTag').textContent.includes('Delivery') ? 'delivery' : 'presencial',
+        nps: payload.nps,
+        atendente: payload.atendente,
+        pilar_atendimento: payload.pilares.atendimento || null,
+        pilar_comida: payload.pilares.comida || null,
+        pilar_espera: payload.pilares.espera || null,
+        pilar_ambiente: payload.pilares.ambiente || null,
+        pilar_embalagem: payload.pilares.embalagem || null,
+        pilar_temperatura: payload.pilares.temperatura || null,
+        extra: payload.extra,
+        comentario: payload.comentario,
+        alerta: payload.alerta
+      })
+    });
+    if (!res.ok) throw new Error('Supabase error: ' + res.status);
+  } catch(e) {
+    console.error('Erro ao salvar:', e);
+    // Fallback local se Supabase falhar
+    const saved = JSON.parse(localStorage.getItem('avaliacoes') || '[]');
+    saved.push(payload);
+    localStorage.setItem('avaliacoes', JSON.stringify(saved));
+  }
+
+  // Webhook Make.com (quando configurado)
+  if (CONFIG.webhookURL) {
+    try {
+      await fetch(CONFIG.webhookURL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    } catch(e) {}
+  }
+
+  // Mostra tela de sucesso
+  document.getElementById('formContainer').style.display = 'none';
+  const success = document.getElementById('successScreen');
+  success.style.display = 'block';
+
+  const npsLabel = state.nps >= 9 ? '😍 Promotor' : state.nps >= 7 ? '😐 Neutro' : '😞 Detrator';
+  document.getElementById('npsResultado').textContent = `${state.nps}/10 · ${npsLabel}`;
+}
+
+// ——————————————————————————————————————————
+// START
+// ——————————————————————————————————————————
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Painel Gerencial · Avaliação Rápida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --brand: #FF5533;
+  --brand-light: #FFF1EE;
+  --bg: #F4F4F0;
+  --surface: #FFFFFF;
+  --text: #1A1A1A;
+  --text-muted: #888882;
+  --border: #E8E8E4;
+  --green: #1A9E6E;
+  --green-bg: #E8F7F1;
+  --yellow: #D97706;
+  --yellow-bg: #FFFBEB;
+  --red: #DC2626;
+  --red-bg: #FEF2F2;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 8px rgba(0,0,0,0.06);
+}
+
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* SIDEBAR */
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 220px;
+  background: var(--text);
+  padding: 1.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.sidebar-logo {
+  font-size: 15px;
+  font-weight: 700;
+  color: white;
+  padding: 0.5rem 0.75rem 1.5rem;
+  letter-spacing: -0.3px;
+}
+.sidebar-logo span { color: var(--brand); }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.55);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-decoration: none;
+}
+.nav-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.85); }
+.nav-item.active { background: rgba(255,85,51,0.18); color: white; }
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+.sidebar-section {
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.25);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 1rem 0.75rem 0.25rem;
+}
+.sidebar-bottom {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.restaurant-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.07);
+  cursor: pointer;
+}
+.restaurant-avatar {
+  width: 30px;
+  height: 30px;
+  background: var(--brand);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+.restaurant-info { flex: 1; min-width: 0; }
+.restaurant-name { font-size: 12px; font-weight: 600; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.restaurant-plan { font-size: 10px; color: rgba(255,255,255,0.4); }
+
+/* MAIN */
+.main { flex: 1; padding: 2rem; overflow-y: auto; }
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 1.75rem;
+}
+.page-title { font-size: 22px; font-weight: 700; }
+.page-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+
+.date-filter {
+  display: flex;
+  gap: 6px;
+}
+.filter-btn {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1.5px solid var(--border);
+  background: white;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'Sora', sans-serif;
+}
+.filter-btn:hover { border-color: var(--brand); color: var(--brand); }
+.filter-btn.active { background: var(--brand); border-color: var(--brand); color: white; }
+
+.periodo-custom {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  background: white;
+  border: 1.5px solid var(--brand);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-family: 'Sora', sans-serif;
+}
+.periodo-custom.visible { display: flex; }
+.periodo-custom input[type="date"] {
+  border: none;
+  outline: none;
+  font-size: 12px;
+  font-family: 'Sora', sans-serif;
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+  width: 120px;
+}
+.periodo-custom span { color: var(--text-muted); font-size: 11px; }
+
+/* METRIC CARDS */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.metric-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+  border: 0.5px solid var(--border);
+}
+.metric-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 0.5rem;
+}
+.metric-value {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.metric-delta {
+  font-size: 12px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.delta-up { color: var(--green); }
+.delta-down { color: var(--red); }
+.delta-neutral { color: var(--text-muted); }
+
+/* NPS INDICATOR */
+.nps-value { color: var(--brand); }
+
+/* GRID 2COL */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.grid-3-1 {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+/* CARDS */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+  border: 0.5px solid var(--border);
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+.card-title { font-size: 14px; font-weight: 600; }
+.card-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: var(--bg);
+  color: var(--text-muted);
+}
+
+/* PILARES */
+.pilar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.pilar-row:last-child { margin-bottom: 0; }
+.pilar-icon { font-size: 18px; width: 24px; text-align: center; flex-shrink: 0; }
+.pilar-info { flex: 1; min-width: 0; }
+.pilar-name { font-size: 13px; font-weight: 500; margin-bottom: 5px; }
+.pilar-bar-bg { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+.pilar-bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+.pilar-score { font-size: 13px; font-weight: 700; width: 28px; text-align: right; flex-shrink: 0; }
+
+/* ALERTAS */
+.alerta-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  border: 1px solid;
+}
+.alerta-item:last-child { margin-bottom: 0; }
+.alerta-critico { background: var(--red-bg); border-color: #FECACA; }
+.alerta-atencao { background: var(--yellow-bg); border-color: #FDE68A; }
+.alerta-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.alerta-body { flex: 1; }
+.alerta-titulo { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.alerta-sub { font-size: 12px; color: var(--text-muted); }
+.alerta-nps {
+  font-size: 20px;
+  font-weight: 700;
+  flex-shrink: 0;
+  align-self: center;
+}
+.nps-critico { color: var(--red); }
+.nps-atencao { color: var(--yellow); }
+
+/* TABELA RESPOSTAS */
+.respostas-table { width: 100%; border-collapse: collapse; }
+.respostas-table th {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.respostas-table td {
+  font-size: 13px;
+  padding: 12px;
+  border-bottom: 0.5px solid var(--border);
+  vertical-align: middle;
+}
+.respostas-table tr:last-child td { border-bottom: none; }
+.respostas-table tr:hover td { background: var(--bg); }
+
+.nps-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+.pill-promotor { background: var(--green-bg); color: var(--green); }
+.pill-neutro { background: var(--yellow-bg); color: var(--yellow); }
+.pill-detrator { background: var(--red-bg); color: var(--red); }
+
+.stars-mini { color: #FFB800; font-size: 12px; letter-spacing: 1px; }
+.stars-mini-empty { color: #D0D0CC; }
+
+.tipo-chip {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.chip-presencial { background: #EEF2FF; color: #4F46E5; }
+.chip-delivery { background: #FFF7ED; color: #C2410C; }
+
+.atendente-tag {
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ATENDENTES RANKING */
+.atendente-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 0.5px solid var(--border);
+}
+.atendente-row:last-child { border-bottom: none; }
+.atendente-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.av-a { background: #EEF2FF; color: #4F46E5; }
+.av-b { background: #E8F7F1; color: var(--green); }
+.av-c { background: #FFF7ED; color: var(--yellow); }
+.av-d { background: #FEF2F2; color: var(--red); }
+.atendente-info { flex: 1; }
+.atendente-name { font-size: 13px; font-weight: 600; }
+.atendente-count { font-size: 11px; color: var(--text-muted); }
+.atendente-score { font-size: 14px; font-weight: 700; }
+
+/* CHART container */
+.chart-container { position: relative; height: 200px; }
+
+/* EMPTY STATE */
+.empty { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 13px; }
+
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  .grid-2, .grid-3-1 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">Avalia<span>Rápida</span></div>
+
+    <div class="sidebar-section">Principal</div>
+    <a class="nav-item active">
+      <span class="nav-icon">📊</span> Dashboard
+    </a>
+    <a class="nav-item">
+      <span class="nav-icon">💬</span> Respostas
+    </a>
+    <a class="nav-item">
+      <span class="nav-icon">🚨</span> Alertas
+      <span style="margin-left:auto; background:var(--brand); color:white; font-size:10px; font-weight:700; padding:1px 6px; border-radius:10px;">3</span>
+    </a>
+
+    <div class="sidebar-section">Configurações</div>
+    <a class="nav-item">
+      <span class="nav-icon">🔗</span> Meus Links
+    </a>
+    <a class="nav-item">
+      <span class="nav-icon">❓</span> Perguntas
+    </a>
+    <a class="nav-item">
+      <span class="nav-icon">⚙️</span> Configurar
+    </a>
+
+    <div class="sidebar-bottom">
+      <div class="restaurant-selector">
+        <div class="restaurant-avatar">TX</div>
+        <div class="restaurant-info">
+          <div class="restaurant-name">Tacomex SP</div>
+          <div class="restaurant-plan">Plano Starter</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- HEADER -->
+    <div class="page-header">
+      <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-subtitle">Tacomex São Paulo · Última atualização há 2 min</div>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+        <div class="date-filter">
+          <button class="filter-btn" data-periodo="hoje">Hoje</button>
+          <button class="filter-btn" data-periodo="ontem">Ontem</button>
+          <button class="filter-btn" data-periodo="7d">7d</button>
+          <button class="filter-btn active" data-periodo="30d">30d</button>
+          <button class="filter-btn" data-periodo="90d">90d</button>
+          <button class="filter-btn" data-periodo="custom">&#128197; Período</button>
+        </div>
+        <div class="periodo-custom" id="periodoCustom">
+          <input type="date" id="dataInicio"/>
+          <span>&#8594;</span>
+          <input type="date" id="dataFim"/>
+          <button style="background:var(--brand);color:white;border:none;border-radius:12px;padding:3px 10px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;" onclick="aplicarPeriodo()">Aplicar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MÉTRICAS -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">NPS Geral</div>
+        <div class="metric-value nps-value">+62</div>
+        <div class="metric-delta delta-up">▲ +8 pts vs mês anterior</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Avaliações</div>
+        <div class="metric-value">247</div>
+        <div class="metric-delta delta-up">▲ +34 vs mês anterior</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Nota Média</div>
+        <div class="metric-value">4.3<span style="font-size:16px; font-weight:400; color:var(--text-muted)">/5</span></div>
+        <div class="metric-delta delta-neutral">= Estável</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Alertas Abertos</div>
+        <div class="metric-value" style="color:var(--red)">3</div>
+        <div class="metric-delta delta-down">▼ Precisam de atenção</div>
+      </div>
+    </div>
+
+    <!-- CHART + ALERTAS -->
+    <div class="grid-3-1">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">NPS ao longo do tempo</div>
+          <span class="card-badge">Últimos 30 dias</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="npsChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🚨 Alertas recentes</div>
+        </div>
+        <div class="alerta-item alerta-critico">
+          <div class="alerta-icon">😞</div>
+          <div class="alerta-body">
+            <div class="alerta-titulo">Feedback negativo</div>
+            <div class="alerta-sub">Atendente: Carlos · 14h32</div>
+            <div class="alerta-sub" style="margin-top:3px; font-style:italic;">"Espera muito longa..."</div>
+          </div>
+          <div class="alerta-nps nps-critico">3</div>
+        </div>
+        <div class="alerta-item alerta-critico">
+          <div class="alerta-icon">😞</div>
+          <div class="alerta-body">
+            <div class="alerta-titulo">Feedback negativo</div>
+            <div class="alerta-sub">Atendente: Ana · 12h15</div>
+          </div>
+          <div class="alerta-nps nps-critico">4</div>
+        </div>
+        <div class="alerta-item alerta-atencao">
+          <div class="alerta-icon">😐</div>
+          <div class="alerta-body">
+            <div class="alerta-titulo">Nota neutra</div>
+            <div class="alerta-sub">Atendente: Lucas · 10h08</div>
+          </div>
+          <div class="alerta-nps nps-atencao">7</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PILARES + ATENDENTES -->
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Média por pilar</div>
+          <span class="card-badge">Presencial</span>
+        </div>
+        <div id="pilaresContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Ranking de atendentes</div>
+          <span class="card-badge">Top 4</span>
+        </div>
+        <div>
+          <div class="atendente-row">
+            <div class="atendente-avatar av-b">MR</div>
+            <div class="atendente-info">
+              <div class="atendente-name">Maria Rosa</div>
+              <div class="atendente-count">48 avaliações</div>
+            </div>
+            <div class="atendente-score" style="color:var(--green)">4.8 ★</div>
+          </div>
+          <div class="atendente-row">
+            <div class="atendente-avatar av-a">LC</div>
+            <div class="atendente-info">
+              <div class="atendente-name">Lucas Costa</div>
+              <div class="atendente-count">41 avaliações</div>
+            </div>
+            <div class="atendente-score" style="color:var(--green)">4.5 ★</div>
+          </div>
+          <div class="atendente-row">
+            <div class="atendente-avatar av-c">CA</div>
+            <div class="atendente-info">
+              <div class="atendente-name">Carlos Alves</div>
+              <div class="atendente-count">37 avaliações</div>
+            </div>
+            <div class="atendente-score" style="color:var(--yellow)">3.9 ★</div>
+          </div>
+          <div class="atendente-row">
+            <div class="atendente-avatar av-d">AP</div>
+            <div class="atendente-info">
+              <div class="atendente-name">Ana Paula</div>
+              <div class="atendente-count">29 avaliações</div>
+            </div>
+            <div class="atendente-score" style="color:var(--yellow)">3.6 ★</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABELA DE RESPOSTAS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Últimas respostas</div>
+        <span class="card-badge">247 total</span>
+      </div>
+      <table class="respostas-table">
+        <thead>
+          <tr>
+            <th>NPS</th>
+            <th>Atendente</th>
+            <th>Pilares</th>
+            <th>Comentário</th>
+            <th>Tipo</th>
+            <th>Horário</th>
+          </tr>
+        </thead>
+        <tbody id="respostasBody"></tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ——————————— SUPABASE CONFIG ———————————
+
+const SUPA_URL = 'https://aqcczkevyycvsvjvhrdx.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFxY2N6a2V2eXljdnN2anZocmR4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5Mjc1ODcsImV4cCI6MjA5NTUwMzU4N30.jPbqhnUP4hoLfk-4vxBROkYPY0uiw52wEpwJGFoKRd0';
+
+const HEADERS = {
+  'apikey': SUPA_KEY,
+  'Authorization': 'Bearer ' + SUPA_KEY,
+  'Content-Type': 'application/json'
+};
+
+async function buscarAvaliacoes(dias = 30) {
+  const desde = new Date();
+  desde.setDate(desde.getDate() - dias);
+  const isoDesde = desde.toISOString();
+
+  const res = await fetch(
+    SUPA_URL + '/rest/v1/avaliacoes?created_at=gte.' + isoDesde + '&order=created_at.desc&limit=200',
+    { headers: HEADERS }
+  );
+  if (!res.ok) return [];
+  return await res.json();
+}
+
+function calcularNPS(lista) {
+  if (!lista.length) return 0;
+  const promotores = lista.filter(r => r.nps >= 9).length;
+  const detratores = lista.filter(r => r.nps <= 6).length;
+  return Math.round((promotores / lista.length) * 100 - (detratores / lista.length) * 100);
+}
+
+function mediaPilar(lista, pilar) {
+  const vals = lista.map(r => r['pilar_' + pilar]).filter(v => v > 0);
+  if (!vals.length) return 0;
+  return vals.reduce((a,b) => a+b, 0) / vals.length;
+}
+
+// ——————————— DADOS FICTÍCIOS (fallback visual) ———————————
+
+const RESPOSTAS = [
+  { nps:9, atendente:'Maria Rosa', atend:5, comida:5, espera:4, ambiente:5, comentario:'Excelente atendimento!', tipo:'presencial', hora:'15:42' },
+  { nps:3, atendente:'Carlos Alves', atend:2, comida:3, espera:1, ambiente:3, comentario:'Espera muito longa, não voltarei cedo.', tipo:'presencial', hora:'14:32' },
+  { nps:10, atendente:'Lucas Costa', atend:5, comida:5, espera:5, ambiente:4, comentario:'Perfeito como sempre!', tipo:'presencial', hora:'13:55' },
+  { nps:4, atendente:'Ana Paula', atend:3, comida:4, espera:2, ambiente:3, comentario:'', tipo:'delivery', hora:'12:15' },
+  { nps:8, atendente:'Maria Rosa', atend:4, comida:5, espera:4, ambiente:4, comentario:'Muito bom, só o barulho incomoda.', tipo:'presencial', hora:'12:01' },
+  { nps:7, atendente:'Lucas Costa', atend:4, comida:4, espera:3, ambiente:4, comentario:'', tipo:'presencial', hora:'10:08' },
+  { nps:9, atendente:'Carlos Alves', atend:5, comida:4, espera:4, ambiente:5, comentario:'Ótimo ambiente!', tipo:'presencial', hora:'09:44' },
+  { nps:2, atendente:'Ana Paula', atend:2, comida:2, espera:1, ambiente:3, comentario:'Comida fria e demorou muito.', tipo:'delivery', hora:'09:10' },
+];
+
+const PILARES = [
+  { id:'atendimento', icon:'😊', label:'Atendimento', cor:'#4F46E5' },
+  { id:'comida', icon:'🍽️', label:'Qualidade da comida', cor:'#FF5533' },
+  { id:'espera', icon:'⏱️', label:'Tempo de espera', cor:'#D97706' },
+  { id:'ambiente', icon:'✨', label:'Ambiente', cor:'#1A9E6E' },
+];
+
+// ——————————— PILARES ———————————
+
+function buildPilares() {
+  const container = document.getElementById('pilaresContainer');
+  PILARES.forEach(p => {
+    const vals = RESPOSTAS.filter(r => r.tipo === 'presencial').map(r => r[p.id]);
+    const media = vals.reduce((a,b) => a+b, 0) / vals.length;
+    const pct = (media / 5) * 100;
+
+    const colorScore = media >= 4.5 ? '#1A9E6E' : media >= 3.5 ? '#D97706' : '#DC2626';
+
+    container.innerHTML += `
+      <div class="pilar-row">
+        <div class="pilar-icon">${p.icon}</div>
+        <div class="pilar-info">
+          <div class="pilar-name">${p.label}</div>
+          <div class="pilar-bar-bg">
+            <div class="pilar-bar-fill" style="width:${pct.toFixed(0)}%; background:${p.cor}"></div>
+          </div>
+        </div>
+        <div class="pilar-score" style="color:${colorScore}">${media.toFixed(1)}</div>
+      </div>`;
+  });
+}
+
+// ——————————— TABELA ———————————
+
+function buildTabela() {
+  const tbody = document.getElementById('respostasBody');
+  RESPOSTAS.forEach(r => {
+    const pillClass = r.nps >= 9 ? 'pill-promotor' : r.nps >= 7 ? 'pill-neutro' : 'pill-detrator';
+    const stars = [1,2,3,4,5].map(n =>
+      `<span class="${n <= Math.round((r.atend+r.comida+r.espera+r.ambiente)/4) ? 'stars-mini' : 'stars-mini-empty'}">★</span>`
+    ).join('');
+    const chip = r.tipo === 'delivery'
+      ? `<span class="tipo-chip chip-delivery">🛵 Delivery</span>`
+      : `<span class="tipo-chip chip-presencial">🍽️ Presencial</span>`;
+    const comentario = r.comentario
+      ? `<span style="font-size:12px; color:var(--text-muted); font-style:italic;">"${r.comentario.substring(0,40)}${r.comentario.length > 40 ? '...' : ''}"</span>`
+      : `<span style="font-size:12px; color:var(--border)">—</span>`;
+
+    tbody.innerHTML += `
+      <tr>
+        <td><span class="nps-pill ${pillClass}">${r.nps}</span></td>
+        <td><div class="atendente-tag">👤 ${r.atendente}</div></td>
+        <td>${stars}</td>
+        <td>${comentario}</td>
+        <td>${chip}</td>
+        <td style="color:var(--text-muted); font-size:12px;">${r.hora}</td>
+      </tr>`;
+  });
+}
+
+// ——————————— CHART NPS ———————————
+
+function buildChart() {
+  const ctx = document.getElementById('npsChart').getContext('2d');
+  const labels = ['01/05','05/05','10/05','15/05','20/05','25/05','28/05'];
+  const data = [44, 51, 48, 58, 55, 60, 62];
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'NPS',
+        data,
+        borderColor: '#FF5533',
+        backgroundColor: 'rgba(255,85,51,0.08)',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#FF5533',
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        fill: true,
+        tension: 0.4,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ` NPS: ${ctx.raw} pts`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { font: { family: 'Sora', size: 11 }, color: '#888882' }
+        },
+        y: {
+          min: 0, max: 100,
+          grid: { color: '#F0F0EC' },
+          ticks: { font: { family: 'Sora', size: 11 }, color: '#888882', stepSize: 25 }
+        }
+      }
+    }
+  });
+}
+
+// ——————————— FILTROS ———————————
+
+// Seta data de hoje e ontem como padrão nos inputs
+const hoje = new Date();
+const ontem = new Date(hoje); ontem.setDate(ontem.getDate() - 1);
+const fmt = d => d.toISOString().split('T')[0];
+document.getElementById('dataInicio').value = fmt(ontem);
+document.getElementById('dataFim').value = fmt(hoje);
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const periodo = btn.dataset.periodo;
+    const customEl = document.getElementById('periodoCustom');
+
+    if (periodo === 'custom') {
+      customEl.classList.add('visible');
+    } else {
+      customEl.classList.remove('visible');
+      const labels = {
+        'hoje': 'Hoje',
+        'ontem': 'Ontem',
+        '7d': 'Últimos 7 dias',
+        '30d': 'Últimos 30 dias',
+        '90d': 'Últimos 90 dias'
+      };
+      document.querySelector('.page-subtitle').textContent =
+        'Tacomex São Paulo · ' + (labels[periodo] || '');
+    }
+  });
+});
+
+function aplicarPeriodo() {
+  const de = document.getElementById('dataInicio').value;
+  const ate = document.getElementById('dataFim').value;
+  if (!de || !ate) { alert('Selecione as duas datas.'); return; }
+  if (de > ate) { alert('A data de início deve ser antes da data fim.'); return; }
+  const label = de.split('-').reverse().join('/') + ' → ' + ate.split('-').reverse().join('/');
+  document.querySelector('.page-subtitle').textContent = 'Tacomex São Paulo · ' + label;
+}
+
+// ——————————— INIT REAL (Supabase) ———————————
+
+let DADOS_REAIS = [];
+let DIAS_ATIVO = 30;
+
+async function iniciarPainel(dias = 30) {
+  DIAS_ATIVO = dias;
+
+  // Indicador de carregamento
+  document.querySelector('.page-subtitle').textContent = 'Carregando dados...';
+
+  try {
+    const dados = await buscarAvaliacoes(dias);
+
+    if (dados.length > 0) {
+      DADOS_REAIS = dados;
+      renderComDadosReais(dados);
+    } else {
+      // Sem dados ainda — usa fictícios com aviso
+      renderComDadosFicticios();
+      document.querySelector('.page-subtitle').textContent =
+        'Tacomex São Paulo · Nenhuma avaliação ainda — exibindo dados de exemplo';
+    }
+  } catch(e) {
+    console.error('Erro Supabase:', e);
+    renderComDadosFicticios();
+    document.querySelector('.page-subtitle').textContent =
+      'Tacomex São Paulo · Erro de conexão — exibindo dados de exemplo';
+  }
+}
+
+function renderComDadosReais(dados) {
+  const nps = calcularNPS(dados);
+  const total = dados.length;
+  const alertas = dados.filter(r => r.nps <= 6);
+
+  // Métricas
+  document.querySelector('.metric-value.nps-value').textContent = (nps >= 0 ? '+' : '') + nps;
+  document.querySelectorAll('.metric-value')[1].textContent = total;
+
+  const todasNotas = dados.flatMap(r =>
+    ['atendimento','comida','espera','ambiente'].map(p => r['pilar_'+p]).filter(v => v > 0)
+  );
+  const mediaGeral = todasNotas.length
+    ? (todasNotas.reduce((a,b)=>a+b,0)/todasNotas.length).toFixed(1)
+    : '—';
+  document.querySelectorAll('.metric-value')[2].innerHTML =
+    mediaGeral + '<span style="font-size:16px;font-weight:400;color:var(--text-muted)">/5</span>';
+  document.querySelectorAll('.metric-value')[3].textContent = alertas.length;
+  document.querySelectorAll('.metric-value')[3].style.color = alertas.length > 0 ? 'var(--red)' : 'var(--green)';
+
+  // Sidebar badge alertas
+  const badge = document.querySelector('.nav-item span[style*="background:var(--brand)"]');
+  if (badge) badge.textContent = alertas.length;
+
+  // Pilares
+  const presenciais = dados.filter(r => r.tipo === 'presencial');
+  const cont = document.getElementById('pilaresContainer');
+  cont.innerHTML = '';
+  PILARES.forEach(p => {
+    const media = mediaPilar(presenciais.length ? presenciais : dados, p.id);
+    if (media === 0) return;
+    const pct = (media / 5) * 100;
+    const cor = media >= 4.5 ? '#1A9E6E' : media >= 3.5 ? '#D97706' : '#DC2626';
+    cont.innerHTML += `
+      <div class="pilar-row">
+        <div class="pilar-icon">${p.icon}</div>
+        <div class="pilar-info">
+          <div class="pilar-name">${p.label}</div>
+          <div class="pilar-bar-bg">
+            <div class="pilar-bar-fill" style="width:${pct.toFixed(0)}%;background:${p.cor}"></div>
+          </div>
+        </div>
+        <div class="pilar-score" style="color:${cor}">${media.toFixed(1)}</div>
+      </div>`;
+  });
+
+  // Alertas recentes
+  const alertasCont = document.querySelector('.alerta-item').parentElement;
+  alertasCont.innerHTML = '';
+  const recentes = alertas.slice(0, 4);
+  if (recentes.length === 0) {
+    alertasCont.innerHTML = '<div style="text-align:center;padding:1rem;font-size:13px;color:var(--text-muted)">Nenhum alerta no período 👍</div>';
+  } else {
+    recentes.forEach(r => {
+      const critico = r.nps <= 5;
+      const hora = new Date(r.created_at).toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'});
+      const data = new Date(r.created_at).toLocaleDateString('pt-BR');
+      alertasCont.innerHTML += `
+        <div class="alerta-item ${critico ? 'alerta-critico' : 'alerta-atencao'}">
+          <div class="alerta-icon">${critico ? '😞' : '😐'}</div>
+          <div class="alerta-body">
+            <div class="alerta-titulo">${critico ? 'Feedback negativo' : 'Nota neutra'}</div>
+            <div class="alerta-sub">${r.atendente ? 'Atendente: ' + r.atendente + ' · ' : ''}${data} ${hora}</div>
+            ${r.comentario ? '<div class="alerta-sub" style="margin-top:3px;font-style:italic;">"' + r.comentario.substring(0,50) + '"</div>' : ''}
+          </div>
+          <div class="alerta-nps ${critico ? 'nps-critico' : 'nps-atencao'}">${r.nps}</div>
+        </div>`;
+    });
+  }
+
+  // Tabela
+  const tbody = document.getElementById('respostasBody');
+  tbody.innerHTML = '';
+  dados.slice(0, 20).forEach(r => {
+    const pillClass = r.nps >= 9 ? 'pill-promotor' : r.nps >= 7 ? 'pill-neutro' : 'pill-detrator';
+    const notas = ['atendimento','comida','espera','ambiente'].map(p => r['pilar_'+p]).filter(v=>v>0);
+    const mediaR = notas.length ? Math.round(notas.reduce((a,b)=>a+b,0)/notas.length) : 0;
+    const stars = [1,2,3,4,5].map(n =>
+      `<span class="${n<=mediaR?'stars-mini':'stars-mini-empty'}">★</span>`).join('');
+    const chip = r.tipo === 'delivery'
+      ? `<span class="tipo-chip chip-delivery">🛵 Delivery</span>`
+      : `<span class="tipo-chip chip-presencial">🍽️ Presencial</span>`;
+    const hora = new Date(r.created_at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    const comentario = r.comentario
+      ? `<span style="font-size:12px;color:var(--text-muted);font-style:italic;">"${r.comentario.substring(0,40)}${r.comentario.length>40?'...':''}"</span>`
+      : `<span style="font-size:12px;color:var(--border)">—</span>`;
+    tbody.innerHTML += `
+      <tr>
+        <td><span class="nps-pill ${pillClass}">${r.nps}</span></td>
+        <td><div class="atendente-tag">👤 ${r.atendente || '—'}</div></td>
+        <td>${stars}</td>
+        <td>${comentario}</td>
+        <td>${chip}</td>
+        <td style="color:var(--text-muted);font-size:12px;">${hora}</td>
+      </tr>`;
+  });
+
+  // Ranking atendentes
+  const mapa = {};
+  dados.forEach(r => {
+    if (!r.atendente) return;
+    if (!mapa[r.atendente]) mapa[r.atendente] = { total: 0, soma: 0 };
+    mapa[r.atendente].total++;
+    const ns = ['atendimento','comida','espera','ambiente'].map(p=>r['pilar_'+p]).filter(v=>v>0);
+    if (ns.length) mapa[r.atendente].soma += ns.reduce((a,b)=>a+b,0)/ns.length;
+  });
+  const ranking = Object.entries(mapa)
+    .map(([nome, d]) => ({ nome, total: d.total, media: d.total ? (d.soma/d.total).toFixed(1) : 0 }))
+    .sort((a,b) => b.media - a.media)
+    .slice(0,4);
+
+  const cores = ['av-b','av-a','av-c','av-d'];
+  const rankCont = document.querySelector('.atendente-row').parentElement;
+  rankCont.innerHTML = '';
+  ranking.forEach((a,i) => {
+    const initials = a.nome.split(' ').map(p=>p[0]).join('').substring(0,2).toUpperCase();
+    const corScore = a.media >= 4.5 ? 'var(--green)' : a.media >= 3.5 ? 'var(--yellow)' : 'var(--red)';
+    rankCont.innerHTML += `
+      <div class="atendente-row">
+        <div class="atendente-avatar ${cores[i]||'av-a'}">${initials}</div>
+        <div class="atendente-info">
+          <div class="atendente-name">${a.nome}</div>
+          <div class="atendente-count">${a.total} avaliações</div>
+        </div>
+        <div class="atendente-score" style="color:${corScore}">${a.media} ★</div>
+      </div>`;
+  });
+
+  document.querySelector('.page-subtitle').textContent =
+    'Tacomex São Paulo · Últimos ' + dias + ' dias · ' + total + ' avaliações';
+  document.querySelector('.card-badge') && (document.querySelectorAll('.card-badge')[2].textContent = total + ' total');
+}
+
+function renderComDadosFicticios() {
+  buildPilares();
+  buildTabela();
+}
+
+// Filtros conectados ao Supabase
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const p = btn.dataset.periodo;
+    const customEl = document.getElementById('periodoCustom');
+    if (p === 'custom') { customEl.classList.add('visible'); return; }
+    customEl.classList.remove('visible');
+    const dias = { 'hoje': 1, 'ontem': 1, '7d': 7, '30d': 30, '90d': 90 };
+    iniciarPainel(dias[p] || 30);
+  });
+});
+
+function aplicarPeriodo() {
+  const de = document.getElementById('dataInicio').value;
+  const ate = document.getElementById('dataFim').value;
+  if (!de || !ate) { alert('Selecione as duas datas.'); return; }
+  if (de > ate) { alert('Data de início deve ser antes da data fim.'); return; }
+  const label = de.split('-').reverse().join('/') + ' → ' + ate.split('-').reverse().join('/');
+  document.querySelector('.page-subtitle').textContent = 'Tacomex São Paulo · ' + label;
+  // Com período customizado busca 90 dias e filtra no front
+  iniciarPainel(90);
+}
+
+buildChart();
+iniciarPainel(30);
+</script>
+</body>
+</html>
